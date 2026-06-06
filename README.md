@@ -44,7 +44,7 @@ The **SGD Regressor** outperformed the standard Linear Regression, demonstrating
 ## 🚀 How to Use
 1. **Clone the repository**:
    ```bash
-   git clone <repo-url>
+   git clone https://github.com/Sandeepssh/CarDekho-Used-Car-Price-Prediction.git
    ```
 2. **Install dependencies**:
    ```bash
