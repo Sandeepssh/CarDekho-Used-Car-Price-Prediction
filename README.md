@@ -1,57 +1,161 @@
-# Used Car Price Prediction 🚗
+# 🚗 CarDekho — Used Car Price Prediction
 
-A machine learning project designed to predict the market value of used cars based on historical data from CarDekho.
+> Predicting used car selling prices using Machine Learning on the CarDekho dataset.
+
+---
 
 ## 📌 Project Overview
-Buying or selling a used car requires an accurate estimation of its value. This project leverages data-driven insights to predict car prices using features like vehicle age, engine capacity, mileage, and brand reputation. Two regression models were implemented and compared: **Multiple Linear Regression** and **Stochastic Gradient Descent (SGD) Regressor**.
 
-## 📊 Dataset Description
-The model is trained on a dataset containing 15,411 entries with the following features:
-- **vehicle_age**: Years since the car was manufactured.
-- **km_driven**: Total distance covered by the car.
-- **fuel_type**: Petrol, Diesel, CNG, LPG, or Electric.
-- **transmission_type**: Manual or Automatic.
-- **mileage**: Fuel efficiency (km/l).
-- **engine**: Engine capacity (CC).
-- **max_power**: Maximum power output (bhp).
-- **seats**: Number of passenger seats.
-- **brand & model**: Manufacturer and specific car version.
+Accurately estimating the value of a used car is crucial for both buyers and sellers. This project builds and compares multiple machine learning regression models to predict the **selling price** of used cars based on features like vehicle age, mileage, engine capacity, brand, and more.
 
-## 🛠️ Data Preprocessing & EDA
-- **Cleaning**: Removed irrelevant index columns and car names to focus on predictive features.
-- **Visualization**: Analyzed price distributions and feature correlations using Matplotlib and Seaborn.
-- **Encoding**: Converted categorical variables into numerical format using One-Hot Encoding.
-- **Scaling**: Applied `StandardScaler` to ensure feature uniformity for the SGD algorithm.
+The project follows a clean, end-to-end pipeline:
+- Data cleaning & quality fixes
+- Exploratory Data Analysis (EDA)
+- Feature encoding & preprocessing
+- Model training with hyperparameter tuning
+- Model comparison & evaluation
+
+---
+
+## 📂 Repository Structure
+
+```
+CarDekho-Used-Car-Price-Prediction/
+│
+├── Data/
+│   └── cardekho_dataset.csv          # Raw dataset (15,411 entries)
+│
+├── Models/
+│   ├── linear_regression_model.pkl   # Saved Linear Regression model
+│   ├── sgd_regression_model.pkl      # Saved SGD Regressor model
+│   └── xgb_tune.pkl                  # Saved XGBoost model (best performer)
+│
+├── Notebooks/
+│   └── Used-Car-Price-Prediction-Clean.ipynb  # Full cleaned & improved notebook
+│
+├── requirements.txt
+└── README.md
+```
+
+---
+
+## 📊 Dataset
+
+- **Source**: [CarDekho](https://www.cardekho.com/)
+- **Entries**: 15,411 (15,244 after cleaning)
+- **Target**: `selling_price` (in INR)
+
+| Feature | Description |
+|---|---|
+| `vehicle_age` | Years since manufactured |
+| `km_driven` | Total kilometers driven |
+| `fuel_type` | Petrol / Diesel / CNG / LPG / Electric |
+| `transmission_type` | Manual / Automatic |
+| `mileage` | Fuel efficiency (km/l) |
+| `engine` | Engine capacity (CC) |
+| `max_power` | Max power output (bhp) |
+| `seats` | Number of seats |
+| `brand` & `model` | Manufacturer and model name |
+
+---
+
+## 🧹 Data Cleaning & Fixes
+
+- Removed the redundant `Unnamed: 0` index column and `car_name` column
+- Fixed **2 rows** with invalid `seats = 0` (replaced with median value of 5)
+- Dropped **167 duplicate rows** correctly before train-test split to prevent data leakage
+- Applied **One-Hot Encoding** for categorical features (`fuel_type`, `transmission_type`, `seller_type`, `brand`, `model`)
+
+---
+
+## 🔍 Exploratory Data Analysis
+
+- Distribution of `selling_price` (right-skewed, long tail for luxury cars)
+- Scatter plot: `vehicle_age` vs `selling_price` (negative correlation)
+- Correlation heatmap of all numeric features
+- Key correlations: `max_power` and `engine` are most positively correlated with price
+
+---
 
 ## 🤖 Models & Performance
-We evaluated two different regression approaches to find the most accurate predictor.
 
-| Model | R² Score |
-| :--- | :--- |
-| **Linear Regression** | 0.7315 |
-| **SGD Regressor** | **0.7590** |
+Four models were trained and compared. All scores are on the **held-out test set (20%)**.
 
-The **SGD Regressor** outperformed the standard Linear Regression, demonstrating better convergence and predictive accuracy on this dataset.
+| Model | Train R2 | Test R2 | MAE | RMSE |
+|---|---|---|---|---|
+| Linear Regression | — | 0.803 | 1,69,042 INR | 3,45,879 INR |
+| SGD Regressor (base) | — | 0.330 | — | — |
+| SGD Regressor (tuned) | — | 0.800 | — | — |
+| Random Forest (tuned) | 0.943 | 0.920 | 99,093 INR | 2,20,658 INR |
+| XGBoost (tuned) | 0.918 | 0.908 | — | — |
+
+> **Best Model: Random Forest Regressor** with Test R2 = **0.920**
+
+---
+
+## ⚙️ Hyperparameter Tuning
+
+### SGD Regressor — RandomizedSearchCV (100 iterations, 4-fold CV)
+```python
+param = {
+    'learning_rate': ['constant', 'optimal', 'invscaling', 'adaptive'],
+    'eta0': [1e-4, 1e-3, 1e-2, 1e-1],
+    'max_iter': [1000, 5000, 10000, 15000, 20000],
+    'tol': [1e-3, 1e-4, 1e-5],
+}
+```
+
+### Random Forest — RandomizedSearchCV (70 iterations, 4-fold CV)
+Best params: `n_estimators=700, criterion=friedman_mse, max_depth=None, max_features=log2`
+
+### XGBoost — RandomizedSearchCV (100 iterations, 5-fold CV)
+Best params: `n_estimators=400, max_depth=5, learning_rate=0.06, subsample=0.6, reg_alpha=3`
+
+---
 
 ## 💻 Tech Stack
-- **Languages**: Python
-- **Libraries**: 
-  - `pandas`, `numpy` (Data Handling)
-  - `scikit-learn` (Modeling & Preprocessing)
-  - `matplotlib`, `seaborn` (Visualization)
-- **Deployment Tools**: `pickle` (Model Serialization)
 
-## 🚀 How to Use
-1. **Clone the repository**:
+| Category | Tools |
+|---|---|
+| Language | Python 3.x |
+| Data Handling | pandas, numpy |
+| Visualization | matplotlib, seaborn |
+| Modeling | scikit-learn, xgboost |
+| Model Saving | pickle |
+
+---
+
+## 🚀 How to Run
+
+1. **Clone the repository**
    ```bash
    git clone https://github.com/Sandeepssh/CarDekho-Used-Car-Price-Prediction.git
+   cd CarDekho-Used-Car-Price-Prediction
    ```
-2. **Install dependencies**:
+
+2. **Install dependencies**
    ```bash
    pip install -r requirements.txt
    ```
-3. **Run the Notebook**: Open `Used-Car-Price-Prediction.ipynb` to view the full analysis and model training pipeline.
-4. **Model Inference**: Load the `.pkl` files to make predictions on new data.
+
+3. **Open the notebook**
+   ```bash
+   jupyter notebook Notebooks/Used-Car-Price-Prediction-Clean.ipynb
+   ```
+
+4. **Load a saved model for inference**
+   ```python
+   import pickle
+
+   with open('Models/xgb_tune.pkl', 'rb') as f:
+       model = pickle.load(f)
+
+   # prediction = model.predict(your_preprocessed_data)
+   ```
 
 ---
-**Author**: Sandeep Hosamani
+
+## 👤 Author
+
+**Sandeep Hosamani**
+- GitHub: [@Sandeepssh](https://github.com/Sandeepssh)
