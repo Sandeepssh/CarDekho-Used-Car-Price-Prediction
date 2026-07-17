@@ -95,7 +95,17 @@ All models trained on 80% data (12,195 samples), evaluated on 20% hold-out test 
 | Random Forest (tuned) | 0.943 | **0.920** | **99,093** | **2,20,658** |
 | XGBoost (tuned) | 0.918 | 0.908 | 1,09,613 | 2,37,021 |
 
-> **Best Model: Random Forest Regressor** — Test R2 = **0.920**, MAE = **Rs. 99,093**
+
+> **🏆 Best Model: Random Forest Regressor**
+>
+> | Metric | Score |
+> |---|---|
+> | Test R2 | **0.920** |
+> | 5-Fold Cross-Validation R2 | **0.916 ± 0.008** |
+> | MAE | **Rs. 99,093** |
+> | RMSE | **Rs. 2,20,658** |
+>
+> The close agreement between the hold-out Test R² (0.920) and the 5-Fold CV R² (0.916 ± 0.008) indicates that the model generalizes well and is not significantly overfitting to a particular train-test split. The low standard deviation (±0.008) further confirms the model's stability across different subsets of the data.
 
 ---
 
