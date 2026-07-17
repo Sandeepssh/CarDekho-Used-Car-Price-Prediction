@@ -101,11 +101,12 @@ All models trained on 80% data (12,195 samples), evaluated on 20% hold-out test 
 > | Metric | Score |
 > |---|---|
 > | Test R2 | **0.920** |
-> | 5-Fold Cross-Validation R2 | **0.916 ± 0.008** |
+> | 5-Fold Cross-Validation R2 | **0.846 ± 0.111** |
 > | MAE | **Rs. 99,093** |
 > | RMSE | **Rs. 2,20,658** |
 >
-> The close agreement between the hold-out Test R² (0.920) and the 5-Fold CV R² (0.916 ± 0.008) indicates that the model generalizes well and is not significantly overfitting to a particular train-test split. The low standard deviation (±0.008) further confirms the model's stability across different subsets of the data.
+> The hold-out Test R² of 0.920 indicates strong performance on the random test split. The 5-Fold CV R² of 0.846 ± 0.111 reveals some variability across folds — one fold scored notably lower (0.636), likely due to an uneven distribution of high-value luxury cars across splits. This suggests the model's performance may vary depending on the composition of the data it is evaluated on, and future work could benefit from stratified splitting on price ranges or outlier treatment.
+
 
 ---
 
